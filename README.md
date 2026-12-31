@@ -174,9 +174,9 @@ has two stages.
 ### Free tier
 
 The permanent free tier covers the chat model `granite-4.0-h-micro` and the embedding model
-`bge-base-en-v1.5`: 10,000 tokens and 20 requests a day after an e-mail sign-up (no phone, no KYC,
-no card), or 30,000 tokens and 60 requests a day with a linked Telegram account. Linking Telegram
-also brings a one-time $0.30 credit. Top-up starts from $2 in USDT.
+`bge-base-en-v1.5`: 100,000 tokens and 200 requests a day, forever, after an e-mail sign-up (no
+phone, no KYC, no card, no Telegram). A linked Telegram account is optional and does not change
+the quota; it brings a one-time $0.30 credit for the paid models. Top-up starts from $2 in USDT.
 
 Add `--free-tier` to see how many whole days a job takes inside that daily quota:
 
@@ -193,10 +193,9 @@ bge-base-en-v1.5  $0.00200000 / 1M input tokens  1000000  1         $0.00200000 
 bge-m3            $0.00400000 / 1M input tokens  1000000  1         $0.00400000  built-in 2026-12-31
 
 Free tier: whole days the job takes inside the daily quota
-Tier      Model             Tokens   Requests  Daily quota                 Days
---------  ----------------  -------  --------  --------------------------  ----
-base      bge-base-en-v1.5  1000000  1         10000 tokens / 20 requests   100
-telegram  bge-base-en-v1.5  1000000  1         30000 tokens / 60 requests    34
+Tier  Model             Tokens   Requests  Daily quota                    Days
+----  ----------------  -------  --------  ---------------------------  -----
+free  bge-base-en-v1.5  1000000  1         100000 tokens / 200 requests  10
 
 One-time credit for a linked Telegram account, at built-in rates
 Model                   Credit                 Buys about
@@ -212,10 +211,9 @@ Estimate. built-in rates as of 2026-12-31. Amounts in USD to 12 decimal places (
 
 The arithmetic behind those lines:
 
-- 1,000,000 tokens / 10,000 tokens a day = **100 days** on the base quota; 1,000,000 / 30,000 = 33.3,
-  so **34 whole days** on the Telegram quota.
+- 1,000,000 tokens / 100,000 tokens a day = **10 days** on the free quota.
 - A day is finished only when both limits allow it: 320,000 tokens in 400 requests take
-  max(32, 20) = 32 days on the base quota and max(11, 7) = 11 days with Telegram.
+  max(3.2, 2) = 4 days on the free quota.
 - $0.30 / $0.00474 an hour = **63.29 hours** of `whisper-large-v3-turbo`; $0.30 / $0.002 per 1M =
   **150,000,000 tokens** of `bge-base-en-v1.5`.
 - For chat, input and output tokens both count against the token quota.

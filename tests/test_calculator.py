@@ -311,15 +311,15 @@ class LivePricesTests(unittest.TestCase):
 
 class FreeTierTests(unittest.TestCase):
     def test_days_needed(self):
-        self.assertEqual(calc.days_needed(0, 0, 10_000, 20), 0)
-        self.assertEqual(calc.days_needed(10_000, 20, 10_000, 20), 1)
-        self.assertEqual(calc.days_needed(10_001, 1, 10_000, 20), 2)
-        self.assertEqual(calc.days_needed(100, 21, 10_000, 20), 2)
-        self.assertEqual(calc.days_needed(1_000_000, 1, 10_000, 20), 100)
+        self.assertEqual(calc.days_needed(0, 0, 100_000, 200), 0)
+        self.assertEqual(calc.days_needed(100_000, 200, 100_000, 200), 1)
+        self.assertEqual(calc.days_needed(100_001, 1, 100_000, 200), 2)
+        self.assertEqual(calc.days_needed(100, 201, 100_000, 200), 2)
+        self.assertEqual(calc.days_needed(1_000_000, 1, 100_000, 200), 10)
 
     def test_one_million_tokens_on_the_free_tier(self):
         days = calc.free_tier_days("bge-base-en-v1.5", 1_000_000, 1)
-        self.assertEqual(days, {"base": 100, "telegram": 34})
+        self.assertEqual(days, {"free": 10})
         self.assertIsNone(calc.free_tier_days("bge-m3", 1_000_000, 1))
         self.assertIsNone(calc.free_tier_days("whisper", 1_000_000, 1))
 
@@ -327,7 +327,7 @@ class FreeTierTests(unittest.TestCase):
         payload = run_json("embed", "--docs", "100", "--tokens-per-doc", "800", "--chunks-per-doc", "4",
                            "--free-tier")
         rows = {(r["tier"], r["model"]): r["days"] for r in payload["free_tier_days"]}
-        self.assertEqual(rows, {("base", "bge-base-en-v1.5"): 32, ("telegram", "bge-base-en-v1.5"): 11})
+        self.assertEqual(rows, {("free", "bge-base-en-v1.5"): 4})
         self.assertTrue(section(payload, "Free tier")["rows"])
         text = run_cli("embed", "--tokens", "1000000", "--free-tier")
         self.assertIn("Estimate", text)
@@ -338,9 +338,9 @@ class FreeTierTests(unittest.TestCase):
                            "--chat-tokens", "9000", "--chat-output-tokens", "2000", "--requests", "3",
                            "--free-tier")
         rows = {(r["tier"], r["model"]): r["days"] for r in payload["free_tier_days"]}
-        self.assertEqual(rows[("base", "granite-4.0-h-micro")], 2)
-        self.assertEqual(rows[("telegram", "granite-4.0-h-micro")], 1)
-        self.assertEqual(rows[("base", "bge-base-en-v1.5")], 1)
+        self.assertEqual(rows[("free", "granite-4.0-h-micro")], 1)
+        self.assertEqual(rows[("free", "bge-base-en-v1.5")], 1)
+        self.assertEqual(set(rows), {("free", "granite-4.0-h-micro"), ("free", "bge-base-en-v1.5")})
 
     def test_telegram_credit_coverage(self):
         self.assertEqual(calc.credit_coverage("whisper-large-v3-turbo"), ("hours", D("63.29")))

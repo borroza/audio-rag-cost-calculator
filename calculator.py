@@ -45,7 +45,7 @@ CHAT_RATES = {
 }
 
 # tier name -> (tokens a day, requests a day); both models are free in it
-FREE_TIERS = {"base": (10_000, 20), "telegram": (30_000, 60)}
+FREE_TIERS = {"free": (100_000, 200)}  # e-mail sign-up only
 FREE_MODELS = frozenset({"bge-base-en-v1.5", "granite-4.0-h-micro"})
 TELEGRAM_CREDIT = Decimal("0.30")
 
